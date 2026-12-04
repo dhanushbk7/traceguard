@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --no-warnings --test\"tests/**/*.test.js\""
   },
   "dependencies": {
     "@forge/bridge": "^7.0.0",
