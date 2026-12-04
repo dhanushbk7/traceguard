@@ -12,12 +12,115 @@ modules:
       render: native
       title: TraceGuard safety trace
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # Rovo agent: answers release and trace questions using the four actions below.
+  rovo:agent:
+    - key: traceguard-agent
+      name: TraceGuard Safety Analyst
+      description: >-
+        Checks whether a medical-device software release is safe to ship, explains the safety
+        chain behind any Jira issue, finds design-control gaps and drafts change-impact assessments.
+      prompt: resource:agent-resource;prompt.txt
+      conversationStarters:
+        - Is release 2.3.0 safe to ship?
+        - Which risk controls does this issue touch?
+        - What is missing in our design controls?
+        - Draft a change-impact assessment for the dose rounding change
+      actions:
+        - assess-release
+        - get-trace
+        - find-gaps
+        - record-impact-assessment
+
+  # Actions: reusable tools for the agent (and other agents / MCP clients).
+  action:
+    - key: assess-release
+      name: Assess release safety
+      function: assessRelease
+      actionVerb: GET
+      description: >-
+        Decide whether a Jira fix version of a medical-device software project is safe to ship.
+        Returns a verdict and every finding with its chain (work item, requirement, risk control,
+        hazard, test).
+      inputs:
+        version:
+          title: Version
+          type: string
+          required: false
+          description: Fix version name, e.g. 2.3.0. Leave empty for the next unreleased version.
+        project:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, e.g. BOLUS. Leave empty to use the current project.
+    - key: get-trace
+      name: Get safety trace
+      function: getTrace
+      actionVerb: GET
+      description: >-
+        Safety trace of one issue: for a story, the requirements, risk controls and hazards it
+        touches and whether each control is verified on its fix version; for design-control items,
+        their links.
+      inputs:
+        issueKey:
+          title: Issue
+          type: string
+          required: false
+          description: Jira key (BOLUS-42) or TraceGuard id (RC-12). Leave empty for the current issue.
+        project:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, if known.
+    - key: find-gaps
+      name: Find design-control gaps
+      function: findGapsAction
+      actionVerb: GET
+      description: >-
+        List traceability gaps in a project: hazards without risk controls, risk controls without
+        requirements, tests or owners, requirements without tests or user needs, and failing tests.
+      inputs:
+        project:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, e.g. BOLUS. Leave empty to use the current project.
+    - key: record-impact-assessment
+      name: Record change-impact assessment
+      function: recordImpactAssessment
+      actionVerb: CREATE
+      description: >-
+        Save a change-impact assessment that the user has reviewed and approved, as a comment on the
+        story or bug that makes the change. Only call this after the user confirms the final text.
+      inputs:
+        issueKey:
+          title: Work item
+          type: string
+          required: true
+          description: Jira key of the story or bug that makes the change, e.g. BOLUS-42.
+        assessment:
+          title: Assessment text
+          type: string
+          required: true
+          description: The full assessment text exactly as approved by the user.
+
+  function:
+    - key: assessRelease
+      handler: index.assessRelease
+    - key: getTrace
+      handler: index.getTrace
+    - key: findGapsAction
+      handler: index.findGapsAction
+    - key: recordImpactAssessment
+      handler: index.recordImpactAssessment
 resources:
   - key: main-ui-kit
     path: src/frontend/main-ui-kit
     entry:
       entry: jira-global-page.jsx
       entry-2: jira-issue-panel.jsx
+  - key: agent-resource
+    path: src/agent
 permissions:
   scopes:
     # Read issues, links, versions and issue properties.

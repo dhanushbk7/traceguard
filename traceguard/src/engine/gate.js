@@ -134,7 +134,7 @@ export function evaluateRelease(graph, version) {
     const touchesControl = graph
       .targets(workKey, 'implements')
       .some((r) => graph.targets(r, 'realizes').length > 0);
-    if (touchesControl && !graph.get(workKey).props.impactAssessmentPageId) {
+    if (touchesControl && !hasImpactAssessment(graph.get(workKey).props)) {
       findings.push({
         rule: 'G5',
         level: 'amber',
@@ -178,4 +178,12 @@ function unique(list) {
 /** Human-readable id for messages: the design-control ref (e.g. 'RC-12') or else the issue key. */
 function name(graph, key) {
   return graph.get(key)?.ref ?? key;
+}
+
+/**
+ * A change-impact assessment is recorded either by the Rovo agent (`impactAssessment`, a Jira
+ * comment) or, in older data, as a page id (`impactAssessmentPageId`).
+ */
+export function hasImpactAssessment(props) {
+  return Boolean(props.impactAssessment || props.impactAssessmentPageId);
 }
