@@ -18,6 +18,12 @@ import ForgeReconciler, {
   Inline,
   Link,
   Lozenge,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  ModalTransition,
   ProgressBar,
   SectionMessage,
   Select,
@@ -28,7 +34,7 @@ import ForgeReconciler, {
 } from '@forge/react';
 
 import { jira } from '../jiraClient.js';
-import { setup, createIssues, createLinks } from '../../demo/loader.js';
+import { setup, createIssues, createLinks, resetDemo } from '../../demo/loader.js';
 import { DEMO_PROJECT } from '../../demo/bolusData.js';
 import { fetchProjectIssues } from '../../jira/fetch.js';
 import { issuesToGraphInput } from '../../jira/adapter.js';
@@ -48,6 +54,7 @@ const App = () => {
   const [phase, setPhase] = useState('loading'); // loading | empty | loadingDemo | ready | error
   const [progress, setProgress] = useState({ text: '', value: 0 });
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null); // short success message after a reset
 
   // Read the project from Jira and build the trace graph.
   async function refresh() {
@@ -97,12 +104,29 @@ const App = () => {
     }
   }
 
+  // Restore the demo's starting state (test runs, assessments, owners). Nothing is deleted.
+  async function reset() {
+    setPhase('resetting');
+    setError(null);
+    try {
+      setProgress({ text: 'Checking demo issues…', value: 0.1 });
+      const { restored } = await resetDemo(jira, (done, total) =>
+        setProgress({ text: `Restoring ${done} of ${total} issues…`, value: 0.2 + 0.8 * (done / total) }),
+      );
+      setNotice(restored ? `Demo reset: ${restored} issue(s) restored.` : 'Demo was already in its starting state.');
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+      setPhase('error');
+    }
+  }
+
   if (phase === 'loading') return <Spinner label="Loading TraceGuard" />;
 
-  if (phase === 'loadingDemo') {
+  if (phase === 'loadingDemo' || phase === 'resetting') {
     return (
       <Stack space="space.200">
-        <Heading size="medium">Loading demo data</Heading>
+        <Heading size="medium">{phase === 'resetting' ? 'Resetting demo' : 'Loading demo data'}</Heading>
         <ProgressBar value={progress.value} ariaLabel="Demo data progress" />
         <Text>{progress.text}</Text>
       </Stack>
@@ -132,11 +156,21 @@ const App = () => {
     );
   }
 
-  return <ReleaseGate graph={graph} version={version} onVersion={setVersion} onRefresh={refresh} />;
+  return (
+    <Stack space="space.200">
+      {notice && (
+        <SectionMessage appearance="success">
+          <Text>{notice}</Text>
+        </SectionMessage>
+      )}
+      <ReleaseGate graph={graph} version={version} onVersion={setVersion} onRefresh={refresh} onReset={reset} />
+    </Stack>
+  );
 };
 
 /** The release gate for one version: status, scope summary and findings. */
-const ReleaseGate = ({ graph, version, onVersion, onRefresh }) => {
+const ReleaseGate = ({ graph, version, onVersion, onRefresh, onReset }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
   // Versions come from the work items' fix versions.
   const versions = [...new Set(graph.byRole('work-item').flatMap((w) => w.fixVersions))].sort();
   const result = version ? evaluateRelease(graph, version) : null;
@@ -146,8 +180,45 @@ const ReleaseGate = ({ graph, version, onVersion, onRefresh }) => {
     <Stack space="space.300">
       <Inline space="space.200" alignBlock="center" spread="space-between">
         <Heading size="large">TraceGuard release gate</Heading>
-        <Button onClick={onRefresh}>Refresh</Button>
+        <Inline space="space.100">
+          <Button onClick={onRefresh}>Refresh</Button>
+          <Button appearance="subtle" onClick={() => setConfirmReset(true)}>
+            Reset demo
+          </Button>
+        </Inline>
       </Inline>
+
+      {/* Ask before resetting: it overwrites recorded test runs and assessments in the demo project. */}
+      <ModalTransition>
+        {confirmReset && (
+          <Modal onClose={() => setConfirmReset(false)}>
+            <ModalHeader>
+              <ModalTitle>Reset the demo?</ModalTitle>
+            </ModalHeader>
+            <ModalBody>
+              <Text>
+                This puts the {DEMO_PROJECT.key} demo project back to its starting state: test results go back
+                to their original runs and recorded impact assessments are cleared, so release 2.3.0 is
+                NOT SAFE TO SHIP again. Issues, links and comments are not deleted.
+              </Text>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirmReset(false)}>
+                Cancel
+              </Button>
+              <Button
+                appearance="warning"
+                onClick={() => {
+                  setConfirmReset(false);
+                  onReset();
+                }}
+              >
+                Reset demo
+              </Button>
+            </ModalFooter>
+          </Modal>
+        )}
+      </ModalTransition>
 
       <Box xcss={{ maxWidth: '240px' }}>
         <Select

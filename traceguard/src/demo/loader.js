@@ -16,6 +16,7 @@
  */
 import { DEMO_PROJECT, DEMO_VERSIONS, DEMO_ITEMS, DEMO_LINKS } from './bolusData.js';
 import { LINK_TYPES, PROPERTY_KEY } from '../jira/schema.js';
+import { fetchProjectIssues } from '../jira/fetch.js';
 
 const BULK_LIMIT = 50; // Jira's bulk create accepts at most 50 issues per request.
 
@@ -133,24 +134,75 @@ export function linkBody(typeName, fromKey, toKey) {
   };
 }
 
+// ---- reset ------------------------------------------------------------------------------------
+
+/**
+ * Put the demo project back to its starting state, e.g. before re-recording the video or when a
+ * judge wants to run the story again. It rewrites only the `traceguard` issue properties (test
+ * runs, recorded impact assessments, owners) to their seed values; issues, links and comments are
+ * left alone, so nothing is deleted.
+ *
+ * Demo items are matched by ref (design controls) or by exact summary (work items).
+ * Returns { checked, restored }. Calls: one search + one PUT per changed issue.
+ */
+export async function resetDemo(jira, onProgress = () => {}) {
+  const me = await jira('GET', '/rest/api/3/myself');
+  const issues = await fetchProjectIssues(jira, DEMO_PROJECT.key);
+
+  const byRef = new Map(DEMO_ITEMS.filter((i) => i.role !== 'work-item').map((i) => [i.ref, i]));
+  const bySummary = new Map(DEMO_ITEMS.filter((i) => i.role === 'work-item').map((i) => [i.summary, i]));
+
+  // Work out which issues differ from their seed value first, so progress is accurate.
+  const changes = [];
+  for (const issue of issues) {
+    const current = issue.properties?.[PROPERTY_KEY];
+    const item = current?.ref ? byRef.get(current.ref) : bySummary.get(issue.fields?.summary);
+    if (!item) continue; // not a demo issue (someone added their own): leave it untouched
+    const wanted = seedProperty(item, me.accountId);
+    if (!sameJson(current, wanted)) changes.push({ key: issue.key, wanted });
+  }
+
+  let done = 0;
+  for (const { key, wanted } of changes) {
+    await jira('PUT', `/rest/api/3/issue/${key}/properties/${PROPERTY_KEY}`, wanted);
+    onProgress(++done, changes.length);
+  }
+  return { checked: issues.length, restored: changes.length };
+}
+
+/**
+ * The `traceguard` property a demo item starts with: its role and the structured fields the gate
+ * rules read. Work items keep their real Jira key, so only design-control items store a ref.
+ */
+export function seedProperty(item, accountId) {
+  const { owner, ...props } = item.props ?? {};
+  return {
+    role: item.role,
+    ...(item.role === 'work-item' ? {} : { ref: item.ref }),
+    ...props,
+    ...(owner === 'installer' ? { ownerAccountId: accountId } : {}),
+  };
+}
+
+// Compare two plain JSON values regardless of key order.
+function sameJson(a, b) {
+  const norm = (v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, norm(v[k])]))
+      : v;
+  return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+}
+
 // ---- helpers ---------------------------------------------------------------------------------
 
 /** One demo item → the body of one issue in a bulk-create request. */
 export function issueBody(item, ctx) {
   const isWork = item.role === 'work-item';
-  const { owner, ...props } = item.props ?? {};
 
   // Design-control items carry a [REF] prefix so people can recognise them at a glance.
   const summary = isWork ? item.summary : `[${item.ref}] ${item.summary}`;
 
-  // The traceguard property holds the role and the structured fields the gate rules read.
-  // Work items keep their real Jira key, so only design-control items store a ref.
-  const property = {
-    role: item.role,
-    ...(isWork ? {} : { ref: item.ref }),
-    ...props,
-    ...(owner === 'installer' ? { ownerAccountId: ctx.accountId } : {}),
-  };
+  const property = seedProperty(item, ctx.accountId);
 
   return {
     fields: {

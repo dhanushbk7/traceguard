@@ -61,6 +61,39 @@ test('createIssues maps every ref to a key, then createLinks creates every link'
   assert.equal(calls.filter((c) => c.path === '/rest/api/3/issueLink').length, DEMO_LINKS.length);
 });
 
+test('resetDemo restores changed test runs and removes recorded assessments only', async () => {
+  const { resetDemo, seedProperty } = await import('../src/demo/loader.js');
+  // A fake BOLUS project: every demo item at its seed value, then two changes made during a demo.
+  const issues = DEMO_ITEMS.map((item, i) => ({
+    key: `BOLUS-${i + 1}`,
+    fields: { summary: item.role === 'work-item' ? item.summary : `[${item.ref}] ${item.summary}` },
+    properties: { traceguard: seedProperty(item, 'me-123') },
+  }));
+  const tc207 = issues.find((i) => i.properties.traceguard.ref === 'TC-207');
+  tc207.properties.traceguard = { ...tc207.properties.traceguard, lastRun: { version: '2.3.0', result: 'pass', date: '2026-12-05' } };
+  const story = issues.find((i) => i.fields.summary.startsWith('Change dose rounding'));
+  story.properties.traceguard = { role: 'work-item', impactAssessment: { commentId: '9' } };
+  issues.push({ key: 'BOLUS-999', fields: { summary: 'Someone else’s story' }, properties: {} });
+
+  const puts = [];
+  const jira = async (method, path, body) => {
+    if (path === '/rest/api/3/myself') return { accountId: 'me-123' };
+    if (path === '/rest/api/3/search/jql') return { issues };
+    if (method === 'PUT') return puts.push({ path, body }), null;
+    throw new Error(`unexpected ${method} ${path}`);
+  };
+
+  const result = await resetDemo(jira);
+  assert.deepEqual(result, { checked: issues.length, restored: 2 });
+  const byPath = Object.fromEntries(puts.map((p) => [p.path, p.body]));
+  assert.deepEqual(byPath[`/rest/api/3/issue/${tc207.key}/properties/traceguard`].lastRun, {
+    version: '2.2.1',
+    result: 'pass',
+    date: '2026-10-14',
+  });
+  assert.deepEqual(byPath[`/rest/api/3/issue/${story.key}/properties/traceguard`], { role: 'work-item' });
+});
+
 test('issueBody: ref prefix, labels, owner set to the installer, property attached', () => {
   const rc = DEMO_ITEMS.find((i) => i.ref === 'RC-12');
   const body = issueBody(rc, { projectKey: 'BOLUS', accountId: 'me-123', controlType: 'Task', workType: 'Story' });

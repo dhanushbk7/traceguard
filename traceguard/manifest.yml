@@ -32,6 +32,17 @@ modules:
         - find-gaps
         - record-impact-assessment
 
+  # MCP server: exposes the read-only actions as tools to external AI clients (Claude, Cursor, ...)
+  # via the Atlassian MCP server. The write action (record-impact-assessment) is deliberately left
+  # out: inside Rovo the user confirms every write, but we cannot guarantee that in other clients.
+  rovo:mcp:
+    - key: traceguard-mcp
+      name: TraceGuard
+      tools:
+        - assess-release
+        - get-trace
+        - find-gaps
+
   # Actions: reusable tools for the agent (and other agents / MCP clients).
   action:
     - key: assess-release
@@ -134,6 +145,11 @@ permissions:
     # Read the current user (owner of the demo risk controls).
     - read:jira-user
 app:
+  # Required for apps with rovo:mcp or rovo:skill from 5 Jan 2027 (Forge changelog).
+  rovo:
+    tag: tguard
+    description: Release safety gates and design-control traceability for medical-device software
+    keywords: ["medtech", "traceability", "iec-62304", "release-gate"]
   runtime:
     name: nodejs24.x
     memoryMB: 256
