@@ -20,6 +20,8 @@
  * constant number of times.
  */
 
+import { testsForControl, verifiedOn } from './impact.js';
+
 /** Work out which items a release touches. */
 export function releaseScope(graph, version) {
   // 1. Work items planned for this version.
@@ -58,15 +60,9 @@ export function evaluateRelease(graph, version) {
   for (const controlKey of scope.controls) {
     const control = graph.get(controlKey);
     // Tests can verify the control directly or verify a requirement that realizes it.
-    const realizingReqs = graph.sources(controlKey, 'realizes');
-    const tests = unique([
-      ...graph.sources(controlKey, 'verifies'),
-      ...realizingReqs.flatMap((r) => graph.sources(r, 'verifies')),
-    ]).map((k) => graph.get(k));
-
-    const passedHere = tests.some(
-      (t) => t.props.lastRun?.version === version && t.props.lastRun?.result === 'pass',
-    );
+    // Same helpers as the issue panel, so the panel and the gate never disagree.
+    const tests = testsForControl(graph, controlKey);
+    const passedHere = verifiedOn(tests, version);
     if (!passedHere) {
       const path = changePath(graph, scope, controlKey);
       const hazards = graph.targets(controlKey, 'mitigates');

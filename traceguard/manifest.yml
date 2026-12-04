@@ -1,24 +1,17 @@
 modules:
+  # TraceGuard home: demo data loader + release gate. Both run in the browser, no backend function.
   jira:globalPage:
     - key: jira-global-page
       resource: main-ui-kit/entry
-      resolver:
-        function: resolver
       render: native
       title: TraceGuard
+  # "Safety trace" panel on every Jira issue.
   jira:issuePanel:
     - key: jira-issue-panel
       resource: main-ui-kit/entry-2
-      resolver:
-        function: resolver-2
       render: native
-      title: Issue panel
+      title: TraceGuard safety trace
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-  function:
-    - key: resolver
-      handler: jira-global-page.handler
-    - key: resolver-2
-      handler: jira-issue-panel.handler
 resources:
   - key: main-ui-kit
     path: src/frontend/main-ui-kit
