@@ -14,6 +14,7 @@
  * Every handler: identify the caller from the context, check their Jira permissions, then act.
  */
 import { jira } from './jiraApp.js';
+import { markdownToAdf } from './adf.js';
 import {
   action,
   ActionError,
@@ -182,22 +183,14 @@ export const recordImpactAssessment = action(async (payload, context) => {
 });
 
 /** The comment body in Atlassian Document Format (Jira's rich-text JSON). */
-function assessmentDoc(text, accountId, date) {
-  const paragraphs = text.split(/\n\s*\n/).map((block) => {
-    const lines = block.split('\n');
-    // Keep single line breaks inside a paragraph as hard breaks.
-    const content = lines.flatMap((line, i) => [
-      ...(i > 0 ? [{ type: 'hardBreak' }] : []),
-      ...(line ? [{ type: 'text', text: line }] : []),
-    ]);
-    return { type: 'paragraph', content };
-  });
+export function assessmentDoc(text, accountId, date) {
   return {
     type: 'doc',
     version: 1,
     content: [
       { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Change-impact assessment (TraceGuard)' }] },
-      ...paragraphs,
+      // The agent writes Markdown; convert it so headings, bullets and bold render in Jira.
+      ...markdownToAdf(text),
       {
         type: 'paragraph',
         content: [
