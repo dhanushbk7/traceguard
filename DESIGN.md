@@ -1,7 +1,14 @@
 # TraceGuard: design-control traceability for medical device software
 
 **Codegeist 2026 entry.** Category: Apps for Specialized Industries (healthcare / medtech).
-Bonus targets: Rovo agent, Atlassian MCP (`rovo:mcp`), Teamwork Graph. Marketplace only if time allows.
+Bonus targets: **Rovo agent (primary)**, Atlassian MCP (`rovo:mcp`, cheap: reuses the agent's actions).
+Teamwork Graph and Marketplace only if time allows.
+
+> **Rules check (read 4 Dec 2026):** one submission can win at most **one grand prize and one bonus
+> prize**, so extra bonus categories only add chances, not money. Grand prizes are **per category**
+> (1st/2nd/3rd for Specialized Industries alone). Judging runs 5 Jan – 3 Feb 2027, so the
+> install link must keep working until then. The video must not show third-party trademarks
+> (logos etc.) without permission.
 Deadline: Tue 22 Dec 2026, 3:00 pm EST = **Wed 23 Dec 2026, 01:30 IST**. All dates below are IST.
 
 > "TraceGuard" is a working name. Check that the name is free on the Marketplace and online before the video.
@@ -191,7 +198,7 @@ Confluence: one "Design Review: dose rounding" page (the decision the agent cite
 | Sun 20 – Mon 21 | Video (< 5 min), Devpost text, architecture image, screenshots | video public on YouTube |
 | Tue 22 | Final checks; **submit by 20:00 IST** (deadline is 01:30 IST on 23 Dec) | Devpost shows "submitted" |
 
-If behind: drop Teamwork Graph first, then MCP. Never drop the demo loader or the gate rules.
+If behind: drop Teamwork Graph first (one bonus can be won anyway), then MCP. Never drop the demo loader, the gate rules or the Rovo agent.
 
 ---
 
@@ -207,7 +214,10 @@ If behind: drop Teamwork Graph first, then MCP. Never drop the demo loader or th
 
 ## 11. Submission checklist
 
-- [ ] Installation link (Forge distribution "share" link) + step-by-step judge instructions in README
+- [ ] Deploy to the **production** environment, then create the installation link (Forge distribution
+      "share" link) + step-by-step judge instructions in README; check it on a second, fresh site
+- [ ] Keep the app and link working through the judging period (5 Jan – 3 Feb 2027)
+- [ ] Video: no competitor logos or other third-party trademarks; name competitors in text only
 - [ ] Judges' path: install → open BOLUS project page → "Load demo data" → follow 5 steps
 - [ ] Public YouTube video < 5 min
 - [ ] Category: Specialized Industries; bonuses: Rovo agent, MCP, Teamwork Graph (+ Marketplace if done)
