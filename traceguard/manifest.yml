@@ -5,7 +5,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Global page
+      title: TraceGuard
   jira:issuePanel:
     - key: jira-issue-panel
       resource: main-ui-kit/entry-2
@@ -25,6 +25,18 @@ resources:
     entry:
       entry: jira-global-page.jsx
       entry-2: jira-issue-panel.jsx
+permissions:
+  scopes:
+    # Read issues, links, versions and issue properties.
+    - read:jira-work
+    # Create demo issues, links and versions; update issue properties.
+    - write:jira-work
+    # Create the demo project and its versions.
+    - manage:jira-project
+    # Create the six "TG ..." issue link types.
+    - manage:jira-configuration
+    # Read the current user (owner of the demo risk controls).
+    - read:jira-user
 app:
   runtime:
     name: nodejs24.x

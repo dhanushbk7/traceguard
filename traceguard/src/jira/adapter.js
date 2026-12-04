@@ -19,7 +19,8 @@ export function issueToItem(issue) {
     key: issue.key,
     role,
     ref: ref ?? issue.key,
-    summary: issue.fields?.summary ?? '',
+    // Design-control summaries start with "[SRS-031] "; drop it because `ref` already holds it.
+    summary: (issue.fields?.summary ?? '').replace(/^\[[^\]]+\]\s*/, ''),
     status: issue.fields?.status?.name ?? '',
     statusCategory: issue.fields?.status?.statusCategory?.key ?? '', // 'new' | 'indeterminate' | 'done'
     issueType: issue.fields?.issuetype?.name ?? '',

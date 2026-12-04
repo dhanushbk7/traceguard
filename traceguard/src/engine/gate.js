@@ -71,14 +71,14 @@ export function evaluateRelease(graph, version) {
       const path = changePath(graph, scope, controlKey);
       const hazards = graph.targets(controlKey, 'mitigates');
       const testText = tests.length
-        ? tests.map((t) => `${t.key} (last run: ${describeRun(t.props.lastRun)})`).join(', ')
+        ? tests.map((t) => `${name(graph, t.key)} (last run: ${describeRun(t.props.lastRun)})`).join(', ')
         : 'no verifying test';
       findings.push({
         rule: 'G1',
         level: 'red',
         message:
-          `Risk control ${controlKey} "${control.summary}" changed in ${version}` +
-          (hazards.length ? ` (mitigates ${hazards.join(', ')})` : '') +
+          `Risk control ${name(graph, controlKey)} "${control.summary}" changed in ${version}` +
+          (hazards.length ? ` (mitigates ${hazards.map((h) => name(graph, h)).join(', ')})` : '') +
           ` but has not been verified on ${version}. Tests: ${testText}.`,
         path: [...path, ...hazards, ...tests.map((t) => t.key)],
       });
@@ -89,7 +89,7 @@ export function evaluateRelease(graph, version) {
       findings.push({
         rule: 'G6',
         level: 'amber',
-        message: `Risk control ${controlKey} has no owner to approve the change.`,
+        message: `Risk control ${name(graph, controlKey)} has no owner to approve the change.`,
         path: [controlKey],
       });
     }
@@ -101,7 +101,7 @@ export function evaluateRelease(graph, version) {
       findings.push({
         rule: 'G2',
         level: 'red',
-        message: `Hazard ${hazardKey} "${graph.get(hazardKey).summary}" has no risk control.`,
+        message: `Hazard ${name(graph, hazardKey)} "${graph.get(hazardKey).summary}" has no risk control.`,
         path: [hazardKey],
       });
     }
@@ -116,7 +116,7 @@ export function evaluateRelease(graph, version) {
         rule: 'G3',
         level: req.props.safetyClass === 'C' ? 'red' : 'amber',
         message:
-          `Requirement ${reqKey} (safety class ${req.props.safetyClass ?? 'unknown'}) ` +
+          `Requirement ${name(graph, reqKey)} (safety class ${req.props.safetyClass ?? 'unknown'}) ` +
           `changes in ${version} but has no verifying test.`,
         path: [reqKey],
       });
@@ -126,7 +126,7 @@ export function evaluateRelease(graph, version) {
         findings.push({
           rule: 'G4',
           level: 'red',
-          message: `Test ${t.key} for ${reqKey} last failed (${describeRun(t.props.lastRun)}).`,
+          message: `Test ${name(graph, t.key)} for ${name(graph, reqKey)} last failed (${describeRun(t.props.lastRun)}).`,
           path: [reqKey, t.key],
         });
       }
@@ -142,7 +142,7 @@ export function evaluateRelease(graph, version) {
       findings.push({
         rule: 'G5',
         level: 'amber',
-        message: `${workKey} changes a risk control but has no change-impact assessment.`,
+        message: `${name(graph, workKey)} changes a risk control but has no change-impact assessment.`,
         path: [workKey],
       });
     }
@@ -177,4 +177,9 @@ function describeRun(run) {
 
 function unique(list) {
   return [...new Set(list)];
+}
+
+/** Human-readable id for messages: the design-control ref (e.g. 'RC-12') or else the issue key. */
+function name(graph, key) {
+  return graph.get(key)?.ref ?? key;
 }
