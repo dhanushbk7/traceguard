@@ -33,6 +33,7 @@ import ForgeReconciler, {
   Text,
 } from '@forge/react';
 
+import { invoke } from '@forge/bridge';
 import { jira } from '../jiraClient.js';
 import { setup, createIssues, createLinks, resetDemo } from '../../demo/loader.js';
 import { DEMO_PROJECT } from '../../demo/bolusData.js';
@@ -104,16 +105,24 @@ const App = () => {
     }
   }
 
-  // Restore the demo's starting state (test runs, assessments, owners). Nothing is deleted.
+  // Restore the demo's starting state (test runs, assessments, owners) and remove the assessment
+  // comments TraceGuard itself wrote. Issues, links and people's own comments are kept.
   async function reset() {
     setPhase('resetting');
     setError(null);
     try {
       setProgress({ text: 'Checking demo issues…', value: 0.1 });
       const { restored } = await resetDemo(jira, (done, total) =>
-        setProgress({ text: `Restoring ${done} of ${total} issues…`, value: 0.2 + 0.8 * (done / total) }),
+        setProgress({ text: `Restoring ${done} of ${total} issues…`, value: 0.2 + 0.7 * (done / total) }),
       );
-      setNotice(restored ? `Demo reset: ${restored} issue(s) restored.` : 'Demo was already in its starting state.');
+      // The app wrote those comments, so only the app (backend resolver) may delete them.
+      setProgress({ text: 'Removing TraceGuard assessment comments…', value: 0.95 });
+      const removed = await invoke('deleteAssessmentComments');
+      if (removed?.error) throw new Error(removed.error);
+      const parts = [];
+      if (restored) parts.push(`${restored} issue(s) restored`);
+      if (removed?.deleted) parts.push(`${removed.deleted} assessment comment(s) removed`);
+      setNotice(parts.length ? `Demo reset: ${parts.join(', ')}.` : 'Demo was already in its starting state.');
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -198,8 +207,9 @@ const ReleaseGate = ({ graph, version, onVersion, onRefresh, onReset }) => {
             <ModalBody>
               <Text>
                 This puts the {DEMO_PROJECT.key} demo project back to its starting state: test results go back
-                to their original runs and recorded impact assessments are cleared, so release 2.3.0 is
-                NOT SAFE TO SHIP again. Issues, links and comments are not deleted.
+                to their original runs, recorded impact assessments are cleared and the assessment comments
+                TraceGuard wrote are removed, so release 2.3.0 is NOT SAFE TO SHIP again. Issues, links and
+                people's own comments are kept.
               </Text>
             </ModalBody>
             <ModalFooter>

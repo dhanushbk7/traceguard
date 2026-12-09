@@ -1,10 +1,13 @@
 modules:
-  # TraceGuard home: demo data loader + release gate. Both run in the browser, no backend function.
+  # TraceGuard home: demo data loader + release gate (run in the browser as the user). The resolver
+  # is only used by "Reset demo" to remove TraceGuard's own assessment comments.
   jira:globalPage:
     - key: jira-global-page
       resource: main-ui-kit/entry
       render: native
       title: TraceGuard
+      resolver:
+        function: demoResolver
   # "Safety trace" panel on every Jira issue.
   jira:issuePanel:
     - key: jira-issue-panel
@@ -132,6 +135,8 @@ modules:
       handler: index.findGapsAction
     - key: recordImpactAssessment
       handler: index.recordImpactAssessment
+    - key: demoResolver
+      handler: index.demoHandler
 resources:
   - key: main-ui-kit
     path: src/frontend/main-ui-kit

@@ -74,8 +74,8 @@ loader creates one project and six issue link types, which needs admin rights.
    test results must be recorded by a person.
 8. **Re-run the test.** Open issue **[TC-207] Dose rounding boundary tests**, open its TraceGuard section,
    pick **2.3.0** and click **Record pass**. Back on the TraceGuard page click **Refresh**: **READY TO SHIP**.
-9. **Start again** any time with **Reset demo** on the TraceGuard page. It restores test results and
-   clears recorded assessments, and deletes nothing.
+9. **Start again** any time with **Reset demo** on the TraceGuard page. It restores test results,
+   clears recorded assessments and removes the assessment comments TraceGuard wrote (nothing else).
 
 ### Why these permissions?
 

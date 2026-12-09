@@ -5,3 +5,6 @@ export {
   findGapsAction,
   recordImpactAssessment,
 } from './backend/actions.js';
+
+// Resolver for the TraceGuard page (Reset demo removes TraceGuard's own assessment comments).
+export { handler as demoHandler } from './backend/demoReset.js';
