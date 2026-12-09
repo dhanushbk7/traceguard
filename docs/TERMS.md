@@ -17,4 +17,4 @@ _Last updated: 9 December 2026_
 6. **Data.** How the app handles data is described in the [privacy policy](PRIVACY.md).
 7. **Changes.** These terms may change; the date above shows the latest version.
 
-Contact: <!-- TODO: support contact chosen by the app owner -->
+Contact: dhanushbk456@gmail.com

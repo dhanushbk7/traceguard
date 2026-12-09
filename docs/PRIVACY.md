@@ -50,4 +50,4 @@ reading and writing. The developers keep no copy of any of it.
 
 ## Contact
 
-Questions about this policy: <!-- TODO: support contact chosen by the app owner -->
+Questions about this policy: dhanushbk456@gmail.com
