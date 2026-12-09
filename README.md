@@ -31,7 +31,7 @@ is reused. TraceGuard makes that connection automatically and visibly.
 | **Release gate** | Jira → Apps → **TraceGuard** | For each fix version: **NOT SAFE TO SHIP / SHIP WITH CAUTION / READY TO SHIP**, every finding, and the chain behind it, e.g. `BOLUS-42 → SRS-031 → RC-12 → H-4 → TC-207` |
 | **Safety trace** | Every issue → right column → **Apps → TraceGuard safety trace** (also as a wider panel via the Apps button) | Whether a story touches patient safety, which requirement, risk control and hazard it affects, and whether each control was verified on the story's release. On test issues: **record a pass/fail for a version** |
 | **Rovo agent** | Rovo chat → **TraceGuard Safety Analyst** | "Is 2.3.0 safe to ship?", "What does BOLUS-42 touch?", "What is missing in our design controls?", and drafting change-impact assessments that are recorded only after you approve them |
-| **MCP server** | Atlassian MCP server (`rovo:mcp`) | The read-only tools for Claude, Cursor and other MCP clients, plus a [`SKILL.md`](traceguard/skills/traceguard/SKILL.md) for third-party agents |
+| **MCP tools** *(Preview, not shown in the demo)* | Atlassian MCP server (`rovo:mcp`) | The three read-only tools for external MCP clients (e.g. Claude Code), plus a [`SKILL.md`](traceguard/skills/traceguard/SKILL.md) for third-party agents |
 | **One-click demo** | TraceGuard page | **Load demo data** builds the whole example in about a minute; **Reset demo** puts it back to the start |
 
 ### The six gate rules
@@ -129,7 +129,7 @@ Jira issues + links + issue properties  (source of truth)
 | `jira:issuePanel` | `jira-issue-panel` | Safety trace of one issue; record test runs |
 | `rovo:agent` | `traceguard-agent` | TraceGuard Safety Analyst |
 | `action` | `assess-release`, `get-trace`, `find-gaps` (GET), `record-impact-assessment` (CREATE) | Tools for the agent |
-| `rovo:mcp` | `traceguard-mcp` | `assess-release`, `get-trace`, `find-gaps` for MCP clients |
+| `rovo:mcp` | `traceguard-mcp` | `assess-release`, `get-trace`, `find-gaps` for MCP clients (Preview; a site admin must enable it; not part of the judge walkthrough) |
 
 ### Safety and permissions by design
 

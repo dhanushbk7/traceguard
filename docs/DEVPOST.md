@@ -163,7 +163,8 @@ TraceGuard is a Forge app (UI Kit, Node.js 24 runtime) that integrates with Jira
   (shown automatically in every issue's details column) and recording test runs on test issues.
 - rovo:agent "TraceGuard Safety Analyst" with four action modules: assess-release, get-trace and
   find-gaps (GET) and record-impact-assessment (CREATE, only after the user approves the text).
-- rovo:mcp "TraceGuard": the three read-only actions as tools for external MCP clients, plus an
+- rovo:mcp "TraceGuard" (Preview, not part of the demo): the three read-only actions as tools for
+  external MCP clients, plus an
   open SKILL.md for third-party agents.
 - Jira REST APIs: issue search, issue properties (traceguard metadata), issue links with six
   custom link types, comments, permission checks, and versions/project creation for the demo.

@@ -13,8 +13,9 @@ every write. External clients get read-only access by design.
 
 ## Connect
 
-1. **Site admin:** external MCP access for Forge apps is off by default. A site admin must allow
-   TraceGuard's MCP server for the site (Atlassian Administration). <!-- TODO: exact menu path, after testing -->
+1. **Site admin:** external MCP access for Forge apps is off by default. A site admin turns it on in
+   Atlassian Administration → your site → **Connected apps** → traceguard → **View app details** →
+   **Tools: Expose tools to MCP-compatible apps** → **Enable tools** (per site; can be disabled again).
 2. **Endpoint:** `https://mcp.atlassian.com/forge/f8acb789-1622-4b59-9811-0c95d4069e68`
    (HTTP transport; you sign in with your Atlassian account when the client connects).
 3. **Example, Claude Code:**
@@ -27,3 +28,7 @@ every write. External clients get read-only access by design.
    `assess-release`).
 
 Tools run with your own Jira permissions: you only see projects you can browse.
+
+> **Status:** the module is deployed and its endpoint answers (sign-in required). The admin
+> setting above was verified on a test site; a full client session (OAuth sign-in and tool calls)
+> has not been demonstrated yet. Treat this as a Preview feature.
