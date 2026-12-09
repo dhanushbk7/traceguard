@@ -224,7 +224,8 @@ function describe(item) {
   const p = item.props ?? {};
   if (p.safetyClass) lines.push(`Software safety class: ${p.safetyClass}`);
   if (p.severity) lines.push(`Severity: ${p.severity}, probability: ${p.probability}`);
-  if (p.lastRun) lines.push(`Last run: ${p.lastRun.result} on ${p.lastRun.version} (${p.lastRun.date})`);
+  // No "Last run" line here: descriptions are static, the live result is in the TraceGuard section.
+  if (item.role === 'test') lines.push('Latest test result: see "TraceGuard safety trace" in the Apps section.');
   return {
     type: 'doc',
     version: 1,

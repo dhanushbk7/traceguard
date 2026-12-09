@@ -54,7 +54,8 @@ loader creates one project and six issue link types, which needs admin rights.
 
 1. **Install** TraceGuard with the installation link from the Devpost submission and approve the
    permissions.
-2. In Jira, open **Apps → TraceGuard** and click **Load demo data**. This creates the project
+2. In Jira, open **Apps → TraceGuard** and click **Load demo data**. (On a brand-new site, Jira may
+   first show its own welcome/template screen and a *Quickstart* panel; close or minimize them.) This creates the project
    **BOLUS** ("Bolus Calculator (demo)"), versions 2.2.1 and 2.3.0, 45 issues (39 design-control items and 6 stories) and
    50 trace links. It takes about a minute.
 3. **The gate is red.** Release 2.3.0 shows **NOT SAFE TO SHIP**: risk control **RC-12** ("Round the
