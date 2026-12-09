@@ -135,7 +135,7 @@ TODO: public YouTube link, under 5 minutes (outline in DESIGN.md section 10).
    because the demo loader creates a project and six issue link types).
 2. In Jira, open Apps → TraceGuard.
 3. Click "Load demo data". It creates the project BOLUS ("Bolus Calculator (demo)") with versions
-   2.2.1 and 2.3.0, 45 design-control issues and 50 trace links. This takes about one minute.
+   2.2.1 and 2.3.0, 45 issues (39 design-control items and 6 stories) and 50 trace links. This takes about one minute.
 4. The release gate for 2.3.0 shows NOT SAFE TO SHIP: risk control RC-12 changed (story "Change dose
    rounding from 0.1 U to 0.05 U steps") but its test TC-207 last passed on 2.2.1.
 5. Open that story, click the Apps button next to the title and choose "TraceGuard safety trace" to
