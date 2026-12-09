@@ -76,7 +76,23 @@ loader creates one project and six issue link types, which needs admin rights.
 9. **Start again** any time with **Reset demo** on the TraceGuard page. It restores test results and
    clears recorded assessments, and deletes nothing.
 
-<!-- TODO before submitting: installation link, screenshots, video link. -->
+### Why these permissions?
+
+The install screen lists five permissions. Here is what each one is used for:
+
+| Permission (scope) | Used for |
+|---|---|
+| View Jira issue data (`read:jira-work`) | Reading issues, links, versions and the `traceguard` issue properties to build the trace |
+| Create and manage issues (`write:jira-work`) | Recording test runs and impact assessments (issue properties, one comment), and creating the demo issues |
+| Manage project settings (`manage:jira-project`) | **Demo loader only:** creating the BOLUS demo project and its two versions |
+| Manage Jira global settings (`manage:jira-configuration`) | **Demo loader only:** creating the six "TG …" issue link types |
+| View user profiles (`read:jira-user`) | Reading the signed-in user's account ID (owner of demo risk controls; permission checks) |
+
+The page and panels act **as the signed-in user**, so Jira still enforces that person's own
+permissions. TraceGuard sends no data outside Atlassian and has no storage of its own
+(see [privacy policy](docs/PRIVACY.md)).
+
+<!-- TODO before submitting: screenshots, video link. -->
 
 ---
 
