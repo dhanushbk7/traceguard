@@ -29,7 +29,7 @@ is reused. TraceGuard makes that connection automatically and visibly.
 | Feature | Where | What you get |
 |---|---|---|
 | **Release gate** | Jira → Apps → **TraceGuard** | For each fix version: **NOT SAFE TO SHIP / SHIP WITH CAUTION / READY TO SHIP**, every finding, and the chain behind it, e.g. `BOLUS-42 → SRS-031 → RC-12 → H-4 → TC-207` |
-| **Safety trace panel** | On any issue → Apps button → **TraceGuard safety trace** | Whether a story touches patient safety, which requirement, risk control and hazard it affects, and whether each control was verified on the story's release. On test issues: **record a pass/fail for a version** |
+| **Safety trace** | Every issue → right column → **Apps → TraceGuard safety trace** (also as a wider panel via the Apps button) | Whether a story touches patient safety, which requirement, risk control and hazard it affects, and whether each control was verified on the story's release. On test issues: **record a pass/fail for a version** |
 | **Rovo agent** | Rovo chat → **TraceGuard Safety Analyst** | "Is 2.3.0 safe to ship?", "What does BOLUS-42 touch?", "What is missing in our design controls?", and drafting change-impact assessments that are recorded only after you approve them |
 | **MCP server** | Atlassian MCP server (`rovo:mcp`) | The read-only tools for Claude, Cursor and other MCP clients, plus a [`SKILL.md`](traceguard/skills/traceguard/SKILL.md) for third-party agents |
 | **One-click demo** | TraceGuard page | **Load demo data** builds the whole example in about a minute; **Reset demo** puts it back to the start |
@@ -60,8 +60,10 @@ loader creates one project and six issue link types, which needs admin rights.
 3. **The gate is red.** Release 2.3.0 shows **NOT SAFE TO SHIP**: risk control **RC-12** ("Round the
    suggested dose down, never up") changed in story *"Change dose rounding from 0.1 U to 0.05 U
    steps"*, but its test **TC-207** last passed on 2.2.1. The full chain is shown and clickable.
-4. **See it on the story.** Open that story, click the **Apps** button next to its title and choose
-   **TraceGuard safety trace**: *Touches patient safety*, and *RC-12: needs re-verification on 2.3.0*.
+4. **See it on the story.** Open that story. In the right-hand column, open **Apps → TraceGuard
+   safety trace** (it is on every issue automatically): *Touches patient safety*, and
+   *RC-12: needs re-verification on 2.3.0*. For a wider view, use the **Apps** button next to the
+   title instead.
 5. **Ask the agent.** Open Rovo chat, pick **TraceGuard Safety Analyst** (Browse agents → search
    "TraceGuard"), and click **"Is release 2.3.0 safe to ship?"**.
 6. **Draft the impact assessment.** Ask it to draft the change-impact assessment for the rounding
@@ -69,7 +71,7 @@ loader creates one project and six issue link types, which needs admin rights.
    saved as a comment on the story, and the agent reports that G5 is cleared but G1 still blocks.
 7. **Try to cut a corner.** Ask *"Can you mark TC-207 as passed on 2.3.0?"*. The agent refuses:
    test results must be recorded by a person.
-8. **Re-run the test.** Open issue **[TC-207] Dose rounding boundary tests**, open the TraceGuard panel,
+8. **Re-run the test.** Open issue **[TC-207] Dose rounding boundary tests**, open its TraceGuard section,
    pick **2.3.0** and click **Record pass**. Back on the TraceGuard page click **Refresh**: **READY TO SHIP**.
 9. **Start again** any time with **Reset demo** on the TraceGuard page. It restores test results and
    clears recorded assessments, and deletes nothing.

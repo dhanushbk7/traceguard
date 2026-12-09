@@ -12,6 +12,14 @@ modules:
       render: native
       title: TraceGuard safety trace
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # The same safety trace, shown automatically in every issue's details column (no Apps click).
+  jira:issueContext:
+    - key: jira-issue-context
+      resource: main-ui-kit/entry-2
+      render: native
+      title: TraceGuard safety trace
+      label: TraceGuard safety trace
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
   # Rovo agent: answers release and trace questions using the four actions below.
   rovo:agent:

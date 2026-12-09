@@ -138,22 +138,34 @@ TODO: public YouTube link, under 5 minutes (outline in DESIGN.md section 10).
    2.2.1 and 2.3.0, 45 issues (39 design-control items and 6 stories) and 50 trace links. This takes about one minute.
 4. The release gate for 2.3.0 shows NOT SAFE TO SHIP: risk control RC-12 changed (story "Change dose
    rounding from 0.1 U to 0.05 U steps") but its test TC-207 last passed on 2.2.1.
-5. Open that story, click the Apps button next to the title and choose "TraceGuard safety trace" to
-   see the chain story → SRS-031 → RC-12 → H-4.
-6. Open the issue "[TC-207] Dose rounding boundary tests", open the same panel, pick 2.3.0 and click
-   "Record pass". Back on the TraceGuard page, click Refresh: the gate becomes SHIP WITH CAUTION.
-TODO: Rovo agent steps (ask "Is 2.3.0 safe to ship?", draft the impact assessment → gate green).
+5. Open that story. In the right-hand column open Apps → "TraceGuard safety trace" (shown on every
+   issue automatically) to see the chain story → SRS-031 → RC-12 → H-4 and "RC-12: needs
+   re-verification on 2.3.0".
+6. Open Rovo chat, choose the agent "TraceGuard Safety Analyst" (Browse agents → search
+   "TraceGuard") and click "Is release 2.3.0 safe to ship?".
+7. Ask it to draft the change-impact assessment for the rounding story, confirm the draft and
+   approve Rovo's "Please review" card. It is saved as a comment on the story; G5 clears, G1 still
+   blocks. Asking "Can you mark TC-207 as passed?" is refused: test results are recorded by people.
+8. Open "[TC-207] Dose rounding boundary tests", open its TraceGuard section, pick 2.3.0 and click
+   "Record pass". Back on the TraceGuard page click Refresh: READY TO SHIP.
+9. "Reset demo" on the TraceGuard page restores the starting state at any time (nothing is deleted).
 ```
 
 ### How the project meets the main technology requirement
 
 ```text
-TraceGuard is a Forge app (UI Kit, Node.js 24 runtime) that integrates with Jira:
-- jira:globalPage "TraceGuard": the release gate and the one-click demo data loader.
-- jira:issuePanel "TraceGuard safety trace": the safety chain of any issue, and recording test runs.
-- Jira REST APIs (as the signed-in user): issue search, issue properties (traceguard metadata),
-  issue links with six custom link types, versions and project creation for the demo.
-TODO: Rovo (rovo:agent + action modules), Confluence (impact assessment pages), rovo:mcp.
+TraceGuard is a Forge app (UI Kit, Node.js 24 runtime) that integrates with Jira and Rovo:
+- jira:globalPage "TraceGuard": the release gate, the one-click demo loader and Reset demo.
+- jira:issueContext + jira:issuePanel "TraceGuard safety trace": the safety chain of any issue
+  (shown automatically in every issue's details column) and recording test runs on test issues.
+- rovo:agent "TraceGuard Safety Analyst" with four action modules: assess-release, get-trace and
+  find-gaps (GET) and record-impact-assessment (CREATE, only after the user approves the text).
+- rovo:mcp "TraceGuard": the three read-only actions as tools for external MCP clients, plus an
+  open SKILL.md for third-party agents.
+- Jira REST APIs: issue search, issue properties (traceguard metadata), issue links with six
+  custom link types, comments, permission checks, and versions/project creation for the demo.
+  The page and panels call Jira as the signed-in user; Rovo actions run as the app after checking
+  the caller's Jira project permissions.
 ```
 
 ### Why this category
