@@ -36,6 +36,12 @@ captions. Record scene by scene; it's fine to redo one scene.
 
 ---
 
+## Intro · Who I am (about 15 s, face full screen)
+
+> "Hi, I'm Dhanush, an M.Tech computer science student from India. Thank you, Atlassian, for this
+> opportunity. For Codegeist 2026 I built TraceGuard, a Forge app that helps medical-device teams
+> ship software safely."
+
 ## Scene 1 · The problem (0:00–0:35)
 
 **Screen:** Tab 2, story **BOLUS-42 "Change dose rounding from 0.1 U to 0.05 U steps"**. Slowly
@@ -126,8 +132,8 @@ green gate. End on a title card: *TraceGuard · github.com/dhanushbk7/traceguard
 > "Under the hood: a Forge app with UI Kit, a Jira global page and issue panels, a Rovo agent with
 > four actions, all sharing one trace engine covered by unit tests. It runs entirely on Atlassian,
 > and sends no data outside Atlassian. TraceGuard is decision support, not regulatory sign-off, but it
-> makes sure the safety question is asked, answered and visible before every release. Thanks for
-> watching."
+> makes sure the safety question is asked, answered and visible before every release. Thank you
+> to Atlassian and the Codegeist team for this opportunity, and thanks for watching."
 
 ---
 
