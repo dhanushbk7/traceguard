@@ -7,6 +7,8 @@ every story and bug to the requirements, risk controls and hazards it touches, a
 release until every changed risk control has been re-verified on that release**. A Rovo agent
 explains the verdict, drafts change-impact assessments for approval, and never fakes test results.
 
+**▶ [Watch the 5-minute demo video](https://youtu.be/0yrnbRXN4Hc)**
+
 > **Decision support only.** TraceGuard does not make a quality management system validated and
 > does not claim FDA, IEC 62304 or HIPAA compliance. The demo uses **synthetic data only**: a
 > fictional insulin-dosing app called "Bolus Calculator".
@@ -93,7 +95,17 @@ The page and panels act **as the signed-in user**, so Jira still enforces that p
 permissions. TraceGuard sends no data outside Atlassian and has no storage of its own
 (see [privacy policy](docs/PRIVACY.md)).
 
-<!-- TODO before submitting: screenshots, video link. -->
+---
+
+## Screenshots
+
+| Release gate: blocked | Release gate: ready |
+|---|---|
+| ![Release gate showing NOT SAFE TO SHIP](docs/screenshots/1-release-gate-blocked.png) | ![Release gate showing READY TO SHIP](docs/screenshots/6-release-gate-ready.png) |
+| **Safety trace on every issue** | **Rovo agent: verdict and next steps** |
+| ![Safety trace panel on a Jira story](docs/screenshots/2-safety-trace-on-story.png) | ![Rovo agent explaining the verdict](docs/screenshots/3-rovo-agent-verdict.png) |
+| **A person reviews before anything is saved** | **The agent refuses to record test results** |
+| ![Rovo review card with Confirm selected](docs/screenshots/4-review-before-saving.png) | ![Rovo agent refusing to mark a test as passed](docs/screenshots/5-agent-refuses-to-fake-evidence.png) |
 
 ---
 

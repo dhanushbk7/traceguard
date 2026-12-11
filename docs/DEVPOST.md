@@ -1,9 +1,9 @@
 # Devpost submission: TraceGuard
 
-Answers for the Codegeist 2026 form (submission **1333493**). Last updated: Wed 9 Dec 2026 (IST).
+Answers for the Codegeist 2026 form (submission **1333493**). Last updated: Fri 11 Dec 2026 (IST).
 Only describes what is built and verified. Fields marked **(you)** are personal declarations.
 
-**Still open before submitting:** demo video URL, image gallery/thumbnail, eligibility checkboxes,
+**Still open before submitting:** uploading the gallery images and thumbnail, eligibility checkboxes,
 the final "Submit" step.
 
 ---
@@ -106,10 +106,13 @@ claim FDA, IEC 62304 or HIPAA compliance. The demo uses synthetic data only.
 
 - https://github.com/dhanushbk7/traceguard (public)
 
-### Image gallery / Demo video URL **(you)**
+### Demo video URL
 
-Upload screenshots (red gate, safety trace, Rovo verdict, review card, refusal, green gate) and paste
-the public YouTube link once the video is uploaded.
+- https://youtu.be/0yrnbRXN4Hc (public, 4:57)
+
+### Image gallery **(you)**
+
+Upload the six images in `docs/screenshots/`, in number order.
 
 ## Step 4: Additional info (for judges, not public)
 
